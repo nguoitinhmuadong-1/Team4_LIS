@@ -1,0 +1,713 @@
+{
+ "M": [
+  [
+   "M1",
+   "Máy cắt ván CNC 2 đầu gắp tự động",
+   "Phân xưởng Cắt ván",
+   true
+  ],
+  [
+   "M2",
+   "Máy cắt ván Panel Saw khổ lớn",
+   "Phân xưởng Cắt ván",
+   true
+  ],
+  [
+   "M3",
+   "Máy dán cạnh tự động 8 chức năng",
+   "Phân xưởng Dán cạnh",
+   true
+  ],
+  [
+   "M4",
+   "Máy dán cạnh bán tự động",
+   "Phân xưởng Dán cạnh",
+   true
+  ],
+  [
+   "M5",
+   "Máy khoan CNC ngẫu lực 6 mặt",
+   "Phân xưởng Khoan",
+   true
+  ],
+  [
+   "M6",
+   "Máy khoan ngang định vị Laser",
+   "Phân xưởng Khoan",
+   true
+  ],
+  [
+   "M7",
+   "Cụm làm việc Đa năng A (Ráp & Bọc nỉ)",
+   "Phân xưởng Lắp ráp & Bọc",
+   true
+  ],
+  [
+   "M8",
+   "Cụm làm việc B (Lắp ráp khung & Đóng gói)",
+   "Phân xưởng Lắp ráp & Đóng gói",
+   true
+  ],
+  [
+   "M9",
+   "Máy rọc bào 4 mặt gỗ tự nhiên",
+   "Phân xưởng Gỗ tự nhiên",
+   true
+  ],
+  [
+   "M10",
+   "Máy ép thủy lực nhiệt (Ép mộng/Veneer)",
+   "Phân xưởng Ép & Phủ",
+   true
+  ],
+  [
+   "M11",
+   "Máy ép nguội thủy lực",
+   "Phân xưởng Ép & Phủ",
+   true
+  ],
+  [
+   "M12",
+   "Máy chà nhám thùng tự động 2 trục",
+   "Phân xưởng Chà nhám",
+   true
+  ],
+  [
+   "M13",
+   "Máy chà nhám băng nằm",
+   "Phân xưởng Chà nhám",
+   true
+  ],
+  [
+   "M14",
+   "Phòng sơn PU chuyền khép kín",
+   "Phân xưởng Sơn",
+   true
+  ],
+  [
+   "M15",
+   "Phòng sơn PU dã chiến Dập bụi màng nước",
+   "Phân xưởng Sơn",
+   true
+  ],
+  [
+   "M16",
+   "Máy cắt ván CNC 2 đầu gắp tự động · 02",
+   "Phân xưởng Cắt ván",
+   true
+  ],
+  [
+   "M17",
+   "Máy cắt ván CNC 2 đầu gắp tự động · 03",
+   "Phân xưởng Cắt ván",
+   true
+  ],
+  [
+   "M18",
+   "Máy dán cạnh tự động 8 chức năng · 02",
+   "Phân xưởng Dán cạnh",
+   true
+  ],
+  [
+   "M19",
+   "Máy dán cạnh tự động 8 chức năng · 03",
+   "Phân xưởng Dán cạnh",
+   true
+  ],
+  [
+   "M20",
+   "Máy khoan CNC ngẫu lực 6 mặt · 02",
+   "Phân xưởng Khoan",
+   true
+  ],
+  [
+   "M21",
+   "Máy khoan CNC ngẫu lực 6 mặt · 03",
+   "Phân xưởng Khoan",
+   true
+  ],
+  [
+   "M22",
+   "Cụm làm việc Đa năng A (Ráp & Bọc nỉ) · 02",
+   "Phân xưởng Lắp ráp & Bọc",
+   true
+  ],
+  [
+   "M23",
+   "Cụm làm việc Đa năng A (Ráp & Bọc nỉ) · 03",
+   "Phân xưởng Lắp ráp & Bọc",
+   true
+  ],
+  [
+   "M24",
+   "Máy rọc bào 4 mặt gỗ tự nhiên · 02",
+   "Phân xưởng Gỗ tự nhiên",
+   true
+  ],
+  [
+   "M25",
+   "Máy rọc bào 4 mặt gỗ tự nhiên · 03",
+   "Phân xưởng Gỗ tự nhiên",
+   true
+  ],
+  [
+   "M26",
+   "Máy ép thủy lực nhiệt (Ép mộng/Veneer) · 02",
+   "Phân xưởng Ép & Phủ",
+   true
+  ],
+  [
+   "M27",
+   "Máy ép thủy lực nhiệt (Ép mộng/Veneer) · 03",
+   "Phân xưởng Ép & Phủ",
+   true
+  ],
+  [
+   "M28",
+   "Máy chà nhám thùng tự động 2 trục · 02",
+   "Phân xưởng Chà nhám",
+   true
+  ],
+  [
+   "M29",
+   "Máy chà nhám thùng tự động 2 trục · 03",
+   "Phân xưởng Chà nhám",
+   true
+  ],
+  [
+   "M30",
+   "Phòng sơn PU chuyền khép kín · 02",
+   "Phân xưởng Sơn",
+   true
+  ],
+  [
+   "M31",
+   "Phòng sơn PU chuyền khép kín · 03",
+   "Phân xưởng Sơn",
+   true
+  ]
+ ],
+ "R": [
+  [
+   "P01",
+   "Cắt ván tấm",
+   1,
+   "M1",
+   120,
+   20
+  ],
+  [
+   "P01",
+   "Cắt ván tấm",
+   1,
+   "M2",
+   150,
+   15
+  ],
+  [
+   "P01",
+   "Cắt ván tấm",
+   1,
+   "M16",
+   120,
+   20
+  ],
+  [
+   "P01",
+   "Cắt ván tấm",
+   1,
+   "M17",
+   120,
+   20
+  ],
+  [
+   "P01",
+   "Dán chỉ nẹp (Dán cạnh)",
+   2,
+   "M3",
+   90,
+   15
+  ],
+  [
+   "P01",
+   "Dán chỉ nẹp (Dán cạnh)",
+   2,
+   "M4",
+   120,
+   10
+  ],
+  [
+   "P01",
+   "Dán chỉ nẹp (Dán cạnh)",
+   2,
+   "M18",
+   90,
+   15
+  ],
+  [
+   "P01",
+   "Dán chỉ nẹp (Dán cạnh)",
+   2,
+   "M19",
+   90,
+   15
+  ],
+  [
+   "P01",
+   "Khoan chốt & Cam liên kết",
+   3,
+   "M5",
+   80,
+   15
+  ],
+  [
+   "P01",
+   "Khoan chốt & Cam liên kết",
+   3,
+   "M6",
+   105,
+   10
+  ],
+  [
+   "P01",
+   "Khoan chốt & Cam liên kết",
+   3,
+   "M20",
+   80,
+   15
+  ],
+  [
+   "P01",
+   "Khoan chốt & Cam liên kết",
+   3,
+   "M21",
+   80,
+   15
+  ],
+  [
+   "P01",
+   "Lắp ráp khung & Đóng gói",
+   4,
+   "M7",
+   180,
+   30
+  ],
+  [
+   "P01",
+   "Lắp ráp khung & Đóng gói",
+   4,
+   "M8",
+   210,
+   20
+  ],
+  [
+   "P01",
+   "Lắp ráp khung & Đóng gói",
+   4,
+   "M22",
+   180,
+   30
+  ],
+  [
+   "P01",
+   "Lắp ráp khung & Đóng gói",
+   4,
+   "M23",
+   180,
+   30
+  ],
+  [
+   "P02",
+   "Rọc phôi & Bào 4 mặt",
+   1,
+   "M9",
+   180,
+   30
+  ],
+  [
+   "P02",
+   "Rọc phôi & Bào 4 mặt",
+   1,
+   "M24",
+   180,
+   30
+  ],
+  [
+   "P02",
+   "Rọc phôi & Bào 4 mặt",
+   1,
+   "M25",
+   180,
+   30
+  ],
+  [
+   "P02",
+   "Ghép mộng & Ép tấm",
+   2,
+   "M10",
+   210,
+   45
+  ],
+  [
+   "P02",
+   "Ghép mộng & Ép tấm",
+   2,
+   "M11",
+   240,
+   30
+  ],
+  [
+   "P02",
+   "Ghép mộng & Ép tấm",
+   2,
+   "M26",
+   210,
+   45
+  ],
+  [
+   "P02",
+   "Ghép mộng & Ép tấm",
+   2,
+   "M27",
+   210,
+   45
+  ],
+  [
+   "P02",
+   "Tròn góc & Chà nhám phẳng",
+   3,
+   "M12",
+   120,
+   15
+  ],
+  [
+   "P02",
+   "Tròn góc & Chà nhám phẳng",
+   3,
+   "M13",
+   160,
+   10
+  ],
+  [
+   "P02",
+   "Tròn góc & Chà nhám phẳng",
+   3,
+   "M28",
+   120,
+   15
+  ],
+  [
+   "P02",
+   "Tròn góc & Chà nhám phẳng",
+   3,
+   "M29",
+   120,
+   15
+  ],
+  [
+   "P02",
+   "Phun sơn PU bóng & Đóng gói",
+   4,
+   "M14",
+   240,
+   60
+  ],
+  [
+   "P02",
+   "Phun sơn PU bóng & Đóng gói",
+   4,
+   "M30",
+   240,
+   60
+  ],
+  [
+   "P02",
+   "Phun sơn PU bóng & Đóng gói",
+   4,
+   "M31",
+   240,
+   60
+  ],
+  [
+   "P03",
+   "Cắt ván tấm",
+   1,
+   "M1",
+   70,
+   20
+  ],
+  [
+   "P03",
+   "Cắt ván tấm",
+   1,
+   "M2",
+   90,
+   15
+  ],
+  [
+   "P03",
+   "Cắt ván tấm",
+   1,
+   "M16",
+   70,
+   20
+  ],
+  [
+   "P03",
+   "Cắt ván tấm",
+   1,
+   "M17",
+   70,
+   20
+  ],
+  [
+   "P03",
+   "Dán cạnh",
+   2,
+   "M3",
+   60,
+   15
+  ],
+  [
+   "P03",
+   "Dán cạnh",
+   2,
+   "M4",
+   80,
+   10
+  ],
+  [
+   "P03",
+   "Dán cạnh",
+   2,
+   "M18",
+   60,
+   15
+  ],
+  [
+   "P03",
+   "Dán cạnh",
+   2,
+   "M19",
+   60,
+   15
+  ],
+  [
+   "P03",
+   "Khoan CNC liên kết",
+   3,
+   "M5",
+   50,
+   15
+  ],
+  [
+   "P03",
+   "Khoan CNC liên kết",
+   3,
+   "M6",
+   70,
+   10
+  ],
+  [
+   "P03",
+   "Khoan CNC liên kết",
+   3,
+   "M20",
+   50,
+   15
+  ],
+  [
+   "P03",
+   "Khoan CNC liên kết",
+   3,
+   "M21",
+   50,
+   15
+  ],
+  [
+   "P03",
+   "Bọc nỉ mút đầu giường & Đóng gói",
+   4,
+   "M7",
+   150,
+   30
+  ],
+  [
+   "P03",
+   "Bọc nỉ mút đầu giường & Đóng gói",
+   4,
+   "M22",
+   150,
+   30
+  ],
+  [
+   "P03",
+   "Bọc nỉ mút đầu giường & Đóng gói",
+   4,
+   "M23",
+   150,
+   30
+  ],
+  [
+   "P04",
+   "Cắt ván tấm",
+   1,
+   "M1",
+   110,
+   20
+  ],
+  [
+   "P04",
+   "Cắt ván tấm",
+   1,
+   "M2",
+   140,
+   15
+  ],
+  [
+   "P04",
+   "Cắt ván tấm",
+   1,
+   "M16",
+   110,
+   20
+  ],
+  [
+   "P04",
+   "Cắt ván tấm",
+   1,
+   "M17",
+   110,
+   20
+  ],
+  [
+   "P04",
+   "Ép Veneer lên ván",
+   2,
+   "M10",
+   90,
+   20
+  ],
+  [
+   "P04",
+   "Ép Veneer lên ván",
+   2,
+   "M11",
+   110,
+   15
+  ],
+  [
+   "P04",
+   "Ép Veneer lên ván",
+   2,
+   "M26",
+   90,
+   20
+  ],
+  [
+   "P04",
+   "Ép Veneer lên ván",
+   2,
+   "M27",
+   90,
+   20
+  ],
+  [
+   "P04",
+   "Chà nhám bề mặt Veneer",
+   3,
+   "M12",
+   50,
+   10
+  ],
+  [
+   "P04",
+   "Chà nhám bề mặt Veneer",
+   3,
+   "M13",
+   70,
+   10
+  ],
+  [
+   "P04",
+   "Chà nhám bề mặt Veneer",
+   3,
+   "M28",
+   50,
+   10
+  ],
+  [
+   "P04",
+   "Chà nhám bề mặt Veneer",
+   3,
+   "M29",
+   50,
+   10
+  ],
+  [
+   "P04",
+   "Phun sơn PU lót/bóng & Đóng gói",
+   4,
+   "M14",
+   200,
+   45
+  ],
+  [
+   "P04",
+   "Phun sơn PU lót/bóng & Đóng gói",
+   4,
+   "M30",
+   200,
+   45
+  ],
+  [
+   "P04",
+   "Phun sơn PU lót/bóng & Đóng gói",
+   4,
+   "M31",
+   200,
+   45
+  ]
+ ],
+ "P": [
+  [
+   "P01",
+   "Tủ áo MDF 4 cánh phủ Melamine",
+   "bộ"
+  ],
+  [
+   "P02",
+   "Bàn làm việc gỗ Sồi tự nhiên",
+   "cái"
+  ],
+  [
+   "P03",
+   "Giường ngủ công nghiệp Headboard bọc nỉ",
+   "bộ"
+  ],
+  [
+   "P04",
+   "Kệ tivi phòng khách veneer Sồi",
+   "cái"
+  ]
+ ],
+ "J": [],
+ "versions": [],
+ "logs": {},
+ "faults": [],
+ "maintenance": [],
+ "alerts": [],
+ "cfg": [
+  "2026-12-15",
+  1,
+  "07:30",
+  "17:00",
+  1,
+  1,
+  ""
+ ],
+ "workData": {},
+ "lockedDays": {},
+ "sentOrders": [],
+ "archived": []
+}
