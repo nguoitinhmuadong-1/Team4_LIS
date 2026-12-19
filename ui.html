@@ -1236,7 +1236,18 @@ function quota(g,d=workDay,z=ver()){
    prep-=used
   }
  }
- const prepDay=i=>minutes.has(i)&&setup.get(i)===minutes.get(i)
+ // A short opening shift cannot yield a whole unit. Keep its time in the
+ // schedule, but use the preparation workflow until the first unit fits.
+ const first=g.segments[0]
+ const unit=R.find(r=>r[0]===first?.p&&r[2]===first.s&&r[3]===first.m)?.[4]||0
+ let elapsed=0
+ const opening=new Set()
+ for(const i of days){
+  elapsed+=minutes.get(i)-(setup.get(i)||0)
+  if(elapsed>=unit||i===last)break
+  if(!legacy&&!actuals[dayKey(i,z)])opening.add(i)
+ }
+ const prepDay=i=>opening.has(i)||(minutes.has(i)&&setup.get(i)===minutes.get(i))
  const setupOnly=prepDay(d),prepared=!!g.data.preparedDays?.[key]
  const open=days.filter(i=>!prepDay(i)&&!lockedDays[dayKey(i,z)])
  const remaining=Math.max(0,g.total-locked),duration=sum(open.map(i=>minutes.get(i)))
@@ -1251,7 +1262,7 @@ function quota(g,d=workDay,z=ver()){
  const early=finished!==null&&finished<last&&finished<d
  const shortage=lockedDays[dayKey(last,z)]&&cumulative<g.total?g.total-cumulative:0
  const durationToday=minutes.get(d)||0
- const shiftGoal=(setupOnly?'Chuẩn bị máy':'Thời gian theo lịch')+' · '+workDuration(durationToday)
+ const shiftGoal=setupOnly?'Chuẩn bị máy':'Thời gian theo lịch · '+workDuration(durationToday)
  return {key,setupOnly,prepared,shiftGoal,nextShare,target:saved?.target??target,actual:saved?.actual??actual,entered:saved?.entered??Object.hasOwn(actuals,key),
   before,after,legacy,cumulative:saved?.cumulative??(d<0?cumulative:before+actual),all:cumulative,early,finished,last,shortage}
 }
