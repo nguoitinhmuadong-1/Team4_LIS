@@ -174,11 +174,15 @@ function shopHours(){return cfg[10]||{a:cfg[2],l:'11:30',r:'13:00',b:cfg[3]}}
 function shiftText(h){
  return h.a+' – '+h.b+' · Nghỉ trưa '+h.l+' – '+h.r+' ('+(min(h.r)-min(h.l))+' phút)'
 }
+const shiftDateLabel=d=>dateKey(d).split('-').reverse().join('/')
+const shiftToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+let shiftPreviewDate
 function settings(){
- let firstDay=Math.floor(((J.find(j=>parentOf(j)===selected)?.[3]??0)+450)/1440)
+ shiftPreviewDate=shiftToday()
+ const firstDay=fromCalendar(shiftPreviewDate,'07:30')/1440
  let days=Array.from({length:7},(_,index)=>{let d=firstDay+index
  let custom=cfg[8]?.[dateKey(d)],h=custom||shopHours()
- return [date(d),h.off?pill('Nghỉ',true):h.a+' – '+h.b,h.off?'—':h.l+' – '+h.r+' · '+(min(h.r)-min(h.l))+' phút',custom?'Riêng ngày này':'Theo xưởng',role===0?B('Chỉnh ca','editShift('+d+')','link'):'']})
+ return [shiftDateLabel(d),h.off?pill('Nghỉ',true):h.a+' – '+h.b,h.off?'—':h.l+' – '+h.r+' · '+(min(h.r)-min(h.l))+' phút',custom?'Riêng ngày này':'Theo xưởng',role===0?B('Chỉnh ca','editShift('+d+')','link'):'']})
  return (role===0&&ownerIds().length?'<div class="ownerPriority">'+orders(true)+'</div>':'')+panel('Giờ làm việc của xưởng',(role===0?'<div class=flex>Chỉnh ca theo ngày <input type="date" aria-label="Ngày chỉnh ca" value="'+dateKey(firstDay)+'" onchange="if(this.value)editShift(fromCalendar(this.value,&quot;07:30&quot;)/1440)"></div><br>':'')+'<p>'+shiftText(shopHours())+'</p><br>'+table('Ngày|Ca làm|Nghỉ trưa|Áp dụng|',days),role===0?B('Chỉnh giờ xưởng','editShift()','link','pencil'):'')+(role===0?'':orders(true))
 }
 function editShift(d){
@@ -186,7 +190,7 @@ function editShift(d){
  let daily=d!==undefined,key=daily?dateKey(d):'',custom=cfg[8]?.[key],h=custom||shopHours()
  let fields=[['Bắt đầu làm việc',h.a,'time'],['Bắt đầu nghỉ trưa',h.l,'time'],['Thời gian nghỉ (phút)',min(h.r)-min(h.l),'number',0,1439],['Kết thúc làm việc',h.b,'time']]
  if(daily)fields.unshift(['Chế độ',h.off?'Nghỉ cả ngày':'Tùy chỉnh',['Tùy chỉnh','Nghỉ cả ngày','Theo giờ xưởng']])
- form(daily?'Ca ngày '+date(d):'Giờ làm việc của xưởng',fields,values=>{
+ form(daily?'Ca ngày '+shiftDateLabel(d):'Giờ làm việc của xưởng',fields,values=>{
  let type=daily?values.shift():'Tùy chỉnh', [a,l,n,b]=values
  cfg[8]??={}
  if(type==='Theo giờ xưởng'){delete cfg[8][key];return}
@@ -1814,6 +1818,11 @@ async function refresh(){
 addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue=''}})
 addEventListener('pageshow',e=>{if(e.persisted)location.replace('/')})
 applyState(initial);initial=null;v=live();render()
+function checkShiftDate(){
+ if(page===1&&shiftPreviewDate&&!document.hidden&&!$('dialog').open&&shiftPreviewDate!==shiftToday())render()
+}
+document.addEventListener('visibilitychange',checkShiftDate)
+setInterval(checkShiftDate,12000)
 setInterval(refresh,12000)
 document.addEventListener('visibilitychange',refresh)
 
