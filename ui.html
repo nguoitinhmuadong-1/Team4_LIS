@@ -179,7 +179,7 @@ function settings(){
  let days=Array.from({length:7},(_,index)=>{let d=firstDay+index
  let custom=cfg[8]?.[dateKey(d)],h=custom||shopHours()
  return [date(d),h.off?pill('Nghỉ',true):h.a+' – '+h.b,h.off?'—':h.l+' – '+h.r+' · '+(min(h.r)-min(h.l))+' phút',custom?'Riêng ngày này':'Theo xưởng',role===0?B('Chỉnh ca','editShift('+d+')','link'):'']})
- return (role===0&&ownerIds().length?'<div class="ownerPriority">'+orders(true)+'</div>':'')+panel('Giờ làm việc của xưởng',(role===0?'<div class=flex>Chỉnh ca theo ngày <input type="date" aria-label="Ngày chỉnh ca" value="'+dateKey(firstDay)+'" onchange="if(this.value)editShift(fromCalendar(this.value,&quot;07:30&quot;)/1440)"></div><br>':'')+'<p>'+shiftText(shopHours())+'</p><br>'+'<small>Bảng xem trước tuần đầu. Lịch tự kéo dài đến khi hoàn thành đơn.</small>'+table('Ngày|Ca làm|Nghỉ trưa|Áp dụng|',days),role===0?B('Chỉnh giờ xưởng','editShift()','link','pencil'):'')+(role===0?'':orders(true))
+ return (role===0&&ownerIds().length?'<div class="ownerPriority">'+orders(true)+'</div>':'')+panel('Giờ làm việc của xưởng',(role===0?'<div class=flex>Chỉnh ca theo ngày <input type="date" aria-label="Ngày chỉnh ca" value="'+dateKey(firstDay)+'" onchange="if(this.value)editShift(fromCalendar(this.value,&quot;07:30&quot;)/1440)"></div><br>':'')+'<p>'+shiftText(shopHours())+'</p><br>'+table('Ngày|Ca làm|Nghỉ trưa|Áp dụng|',days),role===0?B('Chỉnh giờ xưởng','editShift()','link','pencil'):'')+(role===0?'':orders(true))
 }
 function editShift(d){
  if(role!==0)return
@@ -260,7 +260,7 @@ function progressView(){
  let done=ops.filter(x=>logs[keyOf(x)]==='Hoàn tất').length,pct=Math.round(done*100/ops.length)
  let hold=ops.some(x=>logs[keyOf(x)]!=='Hoàn tất'&&(status(x.m)||logs[keyOf(x)]==='Tạm dừng'))
  return [id,done+' / '+ops.length+' lượt gia công','<b>'+pct+'%</b><div class=meter style="margin:4px 0"><i style="width:'+pct+'%"></i></div>',pill(done===ops.length?'Hoàn tất':hold?'Gián đoạn':ops.some(x=>logs[keyOf(x)])?'Đang sản xuất':'Chưa bắt đầu',hold)]
- }))+'<small>Mỗi lô qua một công đoạn tính một lượt, kể cả khi kéo dài nhiều ca.</small>')
+ })))
 }
 function groupedOps(z){
  let g=new Map()
@@ -1153,7 +1153,7 @@ let rows=M.map(([m,name,group,use],i)=>{
 let f=faults.findLast(x=>x.m===m&&!x.done)
 return [m,name,group,pill(use?'Sử dụng':use===null?'Chưa kích hoạt':'Ngừng sử dụng',!use),pill(f?(f.state||'Báo hỏng'):'Sẵn sàng',!!f),B(use?'Ngừng sử dụng':'Đưa vào sử dụng','askUse('+i+')','link')+B('Sửa thông tin','editCat('+i+')','link')]
 })
-return panel('Danh mục máy','<p>'+'Planner quản lý máy dùng cho lịch tiếp theo. Máy hỏng cần kỹ thuật xác nhận sau sửa chữa.'+'</p><br>'+table('Mã|Tên máy|Nhóm|Lập lịch|Kỹ thuật|Thao tác',rows))
+return panel('Danh mục máy',table('Mã|Tên máy|Nhóm|Lập lịch|Kỹ thuật|Thao tác',rows))
 }
 function catalog(){if(page===8)return machines();let a=[P,R,M][page-6];return panel(pages[page],table(['Mã|Tên sản phẩm|Đơn vị|','SP|Công đoạn|Bước|Máy|Phút / đơn vị|Setup (phút / lô)|','Máy|Tên máy|Nhóm|Trạng thái|'][page-6],a.map((x,i)=>[...(page===8?[...x.slice(0,3),pill(!x[3]?'Ngừng dùng':status(x[0])?'Sự cố':'Sẵn sàng',!x[3]||status(x[0]))]:x),B('Sửa','editCat('+i+')','link')])))}
 function editCat(i=-1){if(role!==1)return;let a=[P,R,M][page-6],x=a[i]||[],fields=page===7?[['Sản phẩm',x[0],P.map(p=>p[0])],['Công đoạn',x[1]],['Thứ tự',x[2]||1,'number'],['Máy phù hợp',x[3],M.map(m=>m[0])],['Phút xử lý / đơn vị',x[4]||1,'number'],['Phút chuẩn bị',x[5]||0,'number',0]]:[['Mã',x[0]|| (page===6?'P':'M')+(a.length+1)],['Tên',x[1]], [page===6?'Đơn vị':'Nhóm máy',x[2]]];form(pages[page],fields.map(([l,x,...t])=>[l,x??'',...t]),y=>{if(page!==7&&(a.some((r,k)=>k!==i&&r[0]===y[0])||i>=0&&x[0]!==y[0]||!/^\w+$/.test(y[0])))return 'Mã đã tồn tại hoặc thay đổi.';if(page===7&&a.some((r,k)=>k!==i&&r[0]===y[0]&&r[2]===y[2]&&r[3]===y[3]))return 'Máy đã được khai báo cho bước này.';if(page===8)y[3]=i<0?null:x[3];a[i<0?a.length:i]=y})}
@@ -1651,7 +1651,7 @@ if(page===2&&role===0&&z.cancelled)body='<div class=note>Bản nháp đã hủy 
 if(page===3){body=stats()+review()+utilization(true);actions=B('Tải báo cáo tổng hợp',"exportReport('summary')",'primary','download')}
 if(page===4)body=orderHistory()+historyView()
 if(page===5){body=orders();actions=B('Tạo đơn hàng','archiveTab=false;render();editOrder()','primary','plus')}
-if(page>=6&&page<=8){body=(page===7?'<div class=note>Để thêm máy thay thế, nhập cùng sản phẩm và số thứ tự công đoạn, rồi chọn máy khác. Thời gian xử lý tính cho một đơn vị sản phẩm. Chuẩn bị một lần cho mỗi công đoạn của lô.</div>':'')+catalog();if(role===1)actions=B(['Thêm sản phẩm','Thêm công đoạn','Thêm máy'][page-6],'editCat()','primary','plus')}
+if(page>=6&&page<=8){body=catalog();if(role===1)actions=B(['Thêm sản phẩm','Thêm công đoạn','Thêm máy'][page-6],'editCat()','primary','plus')}
 if(page===9||page===10)body=(page===9?missingWork()+progressView():'')+tasks(page===10)
 if(page===11)body=incidents()
 if(page===12){actions=B('Đặt lịch bảo trì','maintain()','primary','plus');body=panel('Lịch bảo trì',table('Máy|Ngày|Bắt đầu|Kết thúc',[['M1','Hằng ngày','14:00','14:30'],['M14','Hằng ngày','16:00','16:30'],...maintenance.map(([m,d,a,b])=>[m,date(d-1),a,b])]))}
