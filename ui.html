@@ -1229,7 +1229,11 @@ let lockedDays={}
 const workDateLabel=(d,z=ver())=>dayKey(d,z).split('-').reverse().join('/')
 const dayKey=(d,z=ver())=>stamp(d*1440,z.settings[0]).slice(0,10)
 const lockedDay=()=>workDay>=0&&lockedDays[dayKey(workDay)]
-const canWriteDay=()=>role===2&&v===live()&&workDay>=0&&!lockedDay()
+// Use the entire workshop schedule before applying Worker filters.
+function priorOpenDay(calendar){
+ return calendar.find(d=>!d.locked&&d.day<workDay)
+}
+const canWriteDay=()=>role===2&&v===live()&&workDay>=0&&!lockedDay()&&!priorOpenDay(workerCalendar(ver(),shopTasks()))
 function quota(g,d=workDay,z=ver()){
  const minutes=new Map()
  for(const x of g.segments){
@@ -1334,10 +1338,10 @@ function missingWork(){
  }).join('')
  return missing?panel('Công đoạn cần xếp bù',missing):''
 }
-function dayFooter(tasks){
+function dayFooter(tasks,waitingFor){
  if(!tasks.length||workDay<0)return ''
  const totals=dayTotals(tasks),closed=lockedDay()
- return '<div class="dayFooter">'+totals.html+(closed?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):B('Kết thúc '+workDateLabel(workDay),'closeProductionDay()','primary'))+'</div>'
+ return '<div class="dayFooter">'+totals.html+(closed?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):waitingFor?pill('Cần kết thúc '+workDateLabel(waitingFor.day)+' trước',true):B('Kết thúc '+workDateLabel(workDay),'closeProductionDay()','primary'))+'</div>'
 }
 function closeProductionDay(confirmKey){
  if(!canWriteDay())return
@@ -1400,7 +1404,8 @@ function workBoard(){
   if(requested)for(const g of requested)closedJobs.delete(g.x.id)
   workerSelection=signature;assignment=''
  }
- const datePicker=(lockedDay()?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):'')+'<select aria-label="Ngày sản xuất" onchange="workDay=+this.value;workJob=workMachine=String();workTab=+this.selectedOptions[0].dataset.tab||0;render()">'+calendar.map(({day:i,tab})=>'<option data-tab="'+tab+'" value="'+i+'"'+(i===workDay?' selected':'')+'>'+workDateLabel(i,z)+'</option>').join('')+'<option value="-1"'+(workDay<0?' selected':'')+'>Tất cả ngày</option></select>'
+ const waitingFor=priorOpenDay(calendar)
+ const datePicker=(lockedDay()?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):waitingFor?pill('Chờ kết thúc '+workDateLabel(waitingFor.day,z)+' · Chỉ xem',true):'')+'<select aria-label="Ngày sản xuất" onchange="workDay=+this.value;workJob=workMachine=String();workTab=+this.selectedOptions[0].dataset.tab||0;render()">'+calendar.map(({day:i,tab})=>'<option data-tab="'+tab+'" value="'+i+'"'+(i===workDay?' selected':'')+'>'+workDateLabel(i,z)+'</option>').join('')+'<option value="-1"'+(workDay<0?' selected':'')+'>Tất cả ngày</option></select>'
  let daily=dailyTasks(all,workDay)
  const closed=lockedDay()
  if(closed){
@@ -1439,7 +1444,7 @@ function workBoard(){
  visible.sort((a,b)=>(workTab===0?Number(b.active>0)-Number(a.active>0):0)||a.priority-b.priority||a.start-b.start||a.id.localeCompare(b.id,'vi',{numeric:true}))
  const child=g=>{
   const {x,state,good,total,priority}=g
-  const action=(title,kind,style='link')=>B(title,"workAction("+g.index+",'"+kind+"')",style)
+  const action=(title,kind,style='link')=>waitingFor?'<button type="button" disabled>'+title+'</button>':B(title,"workAction("+g.index+",'"+kind+"')",style)
   let buttons=''
   if(closed||workDay<0)buttons='';else if(g.tab===1)buttons='<small>Đang chờ bảo trì</small>'
   else if(!g.tab){
@@ -1448,7 +1453,7 @@ function workBoard(){
    else buttons=state==='Chưa làm'?(waiting?'<button class="primary" disabled>Bắt đầu</button><small>'+esc(waiting)+'</small>':action('Bắt đầu','start','primary')):g.quota.setupOnly?action('Xong chuẩn bị','prepared','primary'):action('Cập nhật SL','qty','primary')+action('Hoàn tất','finish')
    if(state==='Đang làm'&&good===0&&!g.quota.prepared)buttons+=action('Hoàn tác bắt đầu','undo')
    buttons+=action('Báo hỏng máy','fault','link issue')
-   if(!g.quota.setupOnly&&good===total)buttons+='<small>Đã đủ SL · Hãy xác nhận hoàn tất</small>'
+   if(!waitingFor&&!g.quota.setupOnly&&good===total)buttons+='<small>Đã đủ SL · Hãy xác nhận hoàn tất</small>'
   }
   if(workDay<0)buttons='<small>Chọn ngày để thao tác</small>'
   if(closed){
@@ -1464,7 +1469,7 @@ function workBoard(){
   const summary=j.done+'/'+j.steps.size+' công đoạn hoàn tất · '+j.active+' đang làm'
   return '<details class="workerJob" data-job="'+esc(id)+'" '+(closedJobs.has(id)?'':'open')+' ontoggle="if(this.isConnected)rememberJob(this)"><summary data-priority="'+priority+'">'+pill(badge,priority===1)+'<strong>'+esc(id)+' · '+String(prod(j.product)).normalize('NFC')+' · '+j.job[2]+' SP</strong><span class="jobStats">'+summary+'</span></summary>'+table('Công đoạn & Máy|Thời gian dự kiến|Tiến độ|Thao tác',j.rows.map(child))+'</details>'
  }).join('')
- return panel('V'+(v+1)+' · Lịch hiện hành','<div class="workBoard"><div class="workFilters">'+picker+machinePicker+'<div class="tabs">'+bar+'</div></div>'+(blocks||'<p>Chưa có công việc trong nhóm này.</p>')+dayFooter(daily)+'</div>',datePicker)
+ return panel('V'+(v+1)+' · Lịch hiện hành','<div class="workBoard"><div class="workFilters">'+picker+machinePicker+'<div class="tabs">'+bar+'</div></div>'+(blocks||'<p>Chưa có công việc trong nhóm này.</p>')+dayFooter(daily,waitingFor)+'</div>',datePicker)
 }
 let workDay=0,workMachine=''
 const productionDay=t=>Math.floor((t+450)/1440)
