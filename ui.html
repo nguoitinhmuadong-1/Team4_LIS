@@ -793,7 +793,7 @@ function gantt(){
  if(!usedDays.includes(day))day=usedDays[0]??0
 let z=ver(),r=z.rows.filter(x=>Math.floor((x.a+450)/1440)===day),k=Math.min(day*1440,...r.map(x=>x.a)),ms=Object.keys(z.cal).filter(m=>r.some(x=>x.m===m)),span=Math.max(600,...r.map(x=>x.b-k)),start='<div class="wrap"><div class=chart><div class=line style="background:#f6f9fa;color:#58717c"><b>Máy / Cụm máy</b><div class=ticks>'+Array.from({length:11},(_,i)=>'<span>'+clock(k+450+Math.round(span*i/10))+'</span>').join('')+'</div></div>'
 let g=start+ms.map(m=>'<div class=line><b>'+short(m)+'</b><div class=track>'+r.filter(x=>x.m===m).map(x=>'<button class=bar title="'+x.id+' · '+lotLabel(x)+' · '+x.name+' '+clock(450+x.a)+' – '+clock(450+x.b)+'" onclick="detail('+z.rows.indexOf(x)+')" style="left:'+100*(x.a-k)/span+'%;width:'+100*(x.b-x.a)/span+'%;background:'+col(x.id)+'">'+(x.b-x.a>42?x.id+(x.b-x.a>95?' · OP'+x.s:''):'')+'</button>').join('')+'</div></div>').join('')+'</div></div><div class=legend>'+z.jobs.map(j=>dot(j[0])+' · '+prod(j[1]).split(' ').slice(0,3).join(' ')).join('')+'</div>'
-return panel('Lịch sản xuất &nbsp; '+pill('V'+(v+1)+(z.live?' · Đã duyệt':' · Bản nháp'),!z.live),!r.length?'<p>Không có công đoạn trong ngày này.</p>':mode?table('Lệnh|Công đoạn|Máy|Bắt đầu|Kết thúc|Phút',r.toSorted((a,b)=>a.a-b.a).map(x=>[dot(x.id),x.name,x.m,clock(450+x.a),clock(450+x.b),x.b-x.a])):g,'<div class=flex><select aria-label="Ngày" onchange="day=+this.value;render()">'+usedDays.map(i=>'<option value='+i+(day===i?' selected':'')+'>Ngày '+(i+1)+' · '+new Date(Date.parse(z.settings[0])+86400000*i).toLocaleDateString('vi-VN')+'</option>').join('')+'</select><div class=tabs>'+B('Gantt','mode=0;render()',!mode?'on':'')+B('Bảng','mode=1;render()',mode?'on':'')+'</div></div>')}
+return panel('Lịch sản xuất &nbsp; '+pill('V'+(v+1)+(z.live?' · Đã duyệt':' · Bản nháp'),!z.live),!r.length?'<p>Không có công đoạn trong ngày này.</p>':mode?table('Lệnh|Công đoạn|Máy|Bắt đầu|Kết thúc|Phút',r.toSorted((a,b)=>a.a-b.a).map(x=>[dot(x.id),x.name,x.m,clock(450+x.a),clock(450+x.b),x.b-x.a])):g,'<div class=flex><select aria-label="Ngày" onchange="day=+this.value;render()">'+usedDays.map(i=>'<option value='+i+(day===i?' selected':'')+'>'+workDateLabel(i,z)+'</option>').join('')+'</select><div class=tabs>'+B('Gantt','mode=0;render()',!mode?'on':'')+B('Bảng','mode=1;render()',mode?'on':'')+'</div></div>')}
 function utilization(full=false){let z=ver(),a=Object.keys(z.cal).map(m=>[m,sum(z.rows.filter(x=>x.m===m).map(x=>x.b-x.a)),sum(z.cal[m].map(([a,b])=>b-a))]).sort((a,b)=>b[1]/b[2]-a[1]/a[2]);return panel('Hiệu suất máy','<p class=sub>Phút đã xếp / phút khả dụng trong '+((z.hi??z.settings[1])-(z.lo??0))+' ngày</p><br>'+a.slice(0,full?100:4).map(([m,n,t])=>'<div class=row><span>'+short(m)+(full?' · '+n+' / '+t:'')+'</span><b>'+(t?(100*n/t).toFixed(1)+'%':'—')+'</b></div><div class=meter><i style="width:'+(t?100*n/t:0)+'%"></i></div>').join(''),full?'':B('Xem tất cả','go(3)','link'))}
 function review(){let z=ver();return panel('Thời hạn đơn hàng',table('Lệnh|Dự kiến|Hạn giao|Đánh giá',z.jobs.map(j=>[dot(j[0]),calendarTime(end(z,j[0]),z.settings[0]),calendarTime(j[4],z.settings[0]),end(z,j[0])>j[4]?pill('Trễ '+dur(end(z,j[0])-j[4]),true):pill('Đúng hạn')]))+'<br><small>Giờ giao theo giờ địa phương của xưởng.</small>')}
 function approve(){if(role!==0||!versions[v]||versions[v].cancelled||versions[v].deleted||ver().live)return;if(!versions[v].scope){closeD();return toast('Hãy tạo bản nháp theo từng đơn.')}if(v<live()){closeD();return toast('Bản nháp cũ hơn lịch hiện hành. Hãy lập lại lịch.')}if(!visibleOrder(versions[v].scope)||ver().source!==snapshot()){closeD();return toast('Dữ liệu đã thay đổi. Hãy lập lại lịch trước khi duyệt.')}publishChange();closeD();render();toast('Đã công bố lịch')}
@@ -1116,7 +1116,8 @@ function calendarTime(minutes,base=cfg[0]){if(minutes==null)return 'Chưa đặt
  return hour+' · '+day.split('-').reverse().join('/')
 }
 function fromCalendar(day,hour){return (Date.parse(day+'T'+hour+':00Z')-Date.parse(cfg[0]+'T07:30:00Z'))/60000}
-function editOrder(i=-1){if(role!==1||i>=0&&archived.has(parentOf(J[i])))return;let next=1;while(J.some(x=>x[0]==='J0'+next))next++;let j=J[i]||['J0'+next,'P01',1,0,1440,2];if(i>=0&&Object.keys(logs).some(x=>x.startsWith(j[0]+'/')))return toast('Lệnh đã bắt đầu sản xuất.');form(i<0?'Tạo đơn hàng':'Chỉnh sửa sản phẩm trong đơn',[[i<0?'Mã đơn hàng':'Mã lệnh',j[0]],['Ngày nhận',j[6]||cfg[0],'date'],['Sản phẩm',j[1]+' · '+prod(j[1]),P.map(p=>p[0]+' · '+p[1])],['Số lượng',j[2],'number'],['Ngày bắt đầu làm việc',stamp(j[3]).slice(0,10),'date'],['Giờ bắt đầu',stamp(j[3]).slice(11),'time'],['Ngày giao',i<0||j[4]==null?'':stamp(j[4]).slice(0,10),'date'],['Giờ giao',i<0||j[4]==null?'':stamp(j[4]).slice(11),'time']],([id,received,p,q,sd,sh,dd,dh])=>{
+function editOrder(i=-1){if(role!==1||i>=0&&archived.has(parentOf(J[i])))return;let next=1;while(J.some(x=>x[0]==='J0'+next))next++;const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+let j=J[i]||['J0'+next,'P01',1,fromCalendar(today,'07:30'),null,2,today];if(i>=0&&Object.keys(logs).some(x=>x.startsWith(j[0]+'/')))return toast('Lệnh đã bắt đầu sản xuất.');form(i<0?'Tạo đơn hàng':'Chỉnh sửa sản phẩm trong đơn',[[i<0?'Mã đơn hàng':'Mã lệnh',j[0]],['Ngày nhận',j[6]||cfg[0],'date'],['Sản phẩm',j[1]+' · '+prod(j[1]),P.map(p=>p[0]+' · '+p[1])],['Số lượng',j[2],'number'],['Ngày bắt đầu làm việc',stamp(j[3]).slice(0,10),'date'],['Giờ bắt đầu',stamp(j[3]).slice(11),'time'],['Ngày giao',i<0||j[4]==null?'':stamp(j[4]).slice(0,10),'date'],['Giờ giao',i<0||j[4]==null?'':stamp(j[4]).slice(11),'time']],([id,received,p,q,sd,sh,dd,dh])=>{
 let s=fromCalendar(sd,sh),d=fromCalendar(dd,dh)
 if(!Number.isInteger(q)||q<1)return 'Số lượng phải là số nguyên dương.';if(!Number.isFinite(s)||!Number.isFinite(d)||d<=s)return 'Hạn giao phải sau thời điểm bắt đầu làm việc.'
 if(sd<received)return 'Ngày bắt đầu phải từ ngày nhận đơn trở đi.'
@@ -1199,6 +1200,7 @@ function shopTasks(z=ver()){
 function workSelect(t){workTab=t;render()}
 const workTime=t=>time(t).replace(' · ',' ')
 let lockedDays={}
+const workDateLabel=(d,z=ver())=>dayKey(d,z).split('-').reverse().join('/')
 const dayKey=(d,z=ver())=>stamp(d*1440,z.settings[0]).slice(0,10)
 const lockedDay=()=>workDay>=0&&lockedDays[dayKey(workDay)]
 const canWriteDay=()=>role===2&&v===live()&&workDay>=0&&!lockedDay()
@@ -1295,7 +1297,7 @@ function dayTotals(tasks){
  const actual=sum(rows.map(g=>g.quota.actual)),target=sum(rows.map(g=>g.quota.target))
  const missing=rows.filter(g=>!g.quota.entered)
  const diff=actual-target
- const html='<div><small>Toàn xưởng · Ngày '+(workDay+1)+'</small><br><b>'+actual+(target?' / '+target:'')+' SP</b> '+(!target?pill('Theo thời gian máy'):pill(diff===0?'Đạt chỉ tiêu':diff>0?'+'+diff+' vượt chỉ tiêu':-diff+' dưới chỉ tiêu',diff<0))+'</div><div><b>'+(rows.length-missing.length)+' / '+rows.length+'</b> công đoạn đã nhập SL</div>'
+ const html='<div><small>Toàn xưởng · '+workDateLabel(workDay)+'</small><br><b>'+actual+(target?' / '+target:'')+' SP</b> '+(!target?pill('Theo thời gian máy'):pill(diff===0?'Đạt chỉ tiêu':diff>0?'+'+diff+' vượt chỉ tiêu':-diff+' dưới chỉ tiêu',diff<0))+'</div><div><b>'+(rows.length-missing.length)+' / '+rows.length+'</b> công đoạn đã nhập SL</div>'
  return {rows,missing,html}
 }
 function missingWork(){
@@ -1309,7 +1311,7 @@ function missingWork(){
 function dayFooter(tasks){
  if(!tasks.length||workDay<0)return ''
  const totals=dayTotals(tasks),closed=lockedDay()
- return '<div class="dayFooter">'+totals.html+(closed?pill('Đã kết thúc Ngày '+(workDay+1)+' · Chỉ xem'):B('Kết thúc Ngày '+(workDay+1),'closeProductionDay()','primary'))+'</div>'
+ return '<div class="dayFooter">'+totals.html+(closed?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):B('Kết thúc '+workDateLabel(workDay),'closeProductionDay()','primary'))+'</div>'
 }
 function closeProductionDay(confirmKey){
  if(!canWriteDay())return
@@ -1318,7 +1320,7 @@ function closeProductionDay(confirmKey){
  const {missing,html}=dayTotals(daily)
  if(!confirmKey){
   const list=missing.map(g=>'<li>'+esc(g.x.id)+' · OP'+g.x.s+' · '+g.x.name+' · '+esc(g.x.m)+'</li>').join('')
-  return modal('Kết thúc Ngày '+(workDay+1)+'?',html+(list?'<p>Chưa nhập, sẽ ghi 0 SP</p><ul style="max-height:28vh;overflow:auto">'+list+'</ul>':'')+'<p>Khóa toàn bộ ngày, bao gồm các Job đang ẩn bởi bộ lọc. Sau khi xác nhận chỉ có thể xem lại.</p><div class=flex>'+B('Quay lại','closeD()')+B('Xác nhận khóa sổ',"closeProductionDay('"+key+"')",'primary')+'</div>')
+  return modal('Kết thúc '+workDateLabel(workDay)+'?',html+(list?'<p>Chưa nhập, sẽ ghi 0 SP</p><ul style="max-height:28vh;overflow:auto">'+list+'</ul>':'')+'<p>Khóa toàn bộ ngày, bao gồm các Job đang ẩn bởi bộ lọc. Sau khi xác nhận chỉ có thể xem lại.</p><div class=flex>'+B('Quay lại','closeD()')+B('Xác nhận khóa sổ',"closeProductionDay('"+key+"')",'primary')+'</div>')
  }
  if(confirmKey!==key)return
  const records={}
@@ -1330,7 +1332,7 @@ function closeProductionDay(confirmKey){
  }
  lockedDays[key]={records,lockedAt:new Date().toISOString()}
  const missed=Object.values(records).some(r=>!r.early&&!r.setupOnly&&r.shortage>0)
- closeD();render();toast('Đã khóa sổ Ngày '+(workDay+1)+(missed?' · Đã báo Chủ xưởng về phần thiếu':''))
+ closeD();render();toast('Đã khóa sổ '+key.split('-').reverse().join('/')+(missed?' · Đã báo Chủ xưởng về phần thiếu':''))
 }
 let workerSelection='',assignment=''
 function workerCalendar(z,all){
@@ -1372,7 +1374,7 @@ function workBoard(){
   if(requested)for(const g of requested)closedJobs.delete(g.x.id)
   workerSelection=signature;assignment=''
  }
- const datePicker=(lockedDay()?pill('Đã kết thúc Ngày '+(workDay+1)+' · Chỉ xem'):'')+'<select aria-label="Ngày sản xuất" onchange="workDay=+this.value;workJob=workMachine=String();workTab=+this.selectedOptions[0].dataset.tab||0;render()">'+calendar.map(({day:i,tab})=>'<option data-tab="'+tab+'" value="'+i+'"'+(i===workDay?' selected':'')+'>Ngày '+(i+1)+' · '+stamp(i*1440,z.settings[0]).slice(0,10).split('-').reverse().join('/')+'</option>').join('')+'<option value="-1"'+(workDay<0?' selected':'')+'>Tất cả ngày</option></select>'
+ const datePicker=(lockedDay()?pill('Đã kết thúc '+workDateLabel(workDay)+' · Chỉ xem'):'')+'<select aria-label="Ngày sản xuất" onchange="workDay=+this.value;workJob=workMachine=String();workTab=+this.selectedOptions[0].dataset.tab||0;render()">'+calendar.map(({day:i,tab})=>'<option data-tab="'+tab+'" value="'+i+'"'+(i===workDay?' selected':'')+'>'+workDateLabel(i,z)+'</option>').join('')+'<option value="-1"'+(workDay<0?' selected':'')+'>Tất cả ngày</option></select>'
  let daily=dailyTasks(all,workDay)
  const closed=lockedDay()
  if(closed){
