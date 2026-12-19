@@ -434,6 +434,28 @@ function inbox(){
  if(role===3)return faults.map(f=>({title:f.m+' · '+(f.done?'Đã phục hồi':f.state||'Báo hỏng'),body:f.t+' · '+f.note+' · '+(f.key||''),active:!f.done})).reverse()
  return alerts.filter(a=>typeof a==='string'?a.startsWith('Lịch'):role===1||a.changes.length).map(a=>typeof a==='string'?{title:a,body:''}:{title:'Lịch '+(a.order||'')+' · V'+a.v+' đã công bố'+(a.from?' · thay V'+a.from:''),body:a.changes.length?changeTable(a.changes):'Giữ nguyên máy và giờ thực hiện.'}).reverse()
 }
+let seenNotices=new Set()
+function notificationLabel(){
+ const storageKey='woodplan:seen:v1:'+role
+ const ids=inbox().map((item,i)=>{
+  if(role===0)return JSON.stringify([item.id,item.actual||item.date||item.productionDate])
+  if(role===3){
+   const f=faults[faults.length-1-i]
+   return JSON.stringify([f.reported_at,f.key,f.down,item.title])
+  }
+  return item.title
+ })
+ try{
+  const stored=localStorage.getItem(storageKey)
+  if(stored)seenNotices=new Set(JSON.parse(stored))
+ }catch{}
+ if(page===13&&!document.hidden){
+  seenNotices=new Set(ids)
+  try{localStorage.setItem(storageKey,JSON.stringify(ids))}catch{}
+ }
+ const count=ids.filter(id=>!seenNotices.has(id)).length
+ return 'Thông báo'+(count?' ('+count+')':'')
+}
 function notifications(){
  if(role===0)return (readyPanel()+deficitPanel(true))||panel('Thông báo','<p>Chưa có thông báo.</p>')
  let items=inbox()
@@ -1624,7 +1646,7 @@ function incidents(){return panel('Phiếu sự cố',faults.length?table('Máy|
 function maintain(){if(role!==3)return;form('Lịch bảo trì',[['Máy','M1',M.map(m=>m[0])],['Ngày',dateKey(0),'date'],['Bắt đầu','14:00','time'],['Kết thúc','14:30','time']],a=>{if(a[2]>=a[3])return 'Giờ kết thúc phải sau giờ bắt đầu.';a[1]=1+fromCalendar(a[1],'07:30')/1440;maintenance.push(a)})}
 function render(){if(!nav[role].includes(page))return;persist();
 $('aside').innerHTML='<div class=logo><i>'+I('layers')+'</i>WoodPlan</div><small>ĐIỀU HÀNH XƯỞNG</small>'+nav[role].map(i=>B(pages[i],'go('+i+')','nav '+(i===4?'historyNav ':'')+(i===page?'on':''),glyph[i])).join('')+'<div class=bottom><b>WoodPlan DSS</b><br><small style="margin:0;letter-spacing:0">WoodPlan DSS</small></div>'
-$('header').innerHTML='<div class=flex>'+B('☰',"document.querySelector('aside').classList.toggle('open')",'menu')+'<b>'+roles[role]+'</b><span class=sub> / &nbsp; '+pages[page]+'</span></div><div class=flex>'+B('Thông báo'+(inbox().length?' ('+inbox().length+')':''),'go(13)','link','bell')+B('Đăng xuất','logout()','','log-out')+'<div class=avatar>'+['CX','KH','CN','KT'][role]+'</div></div>'
+$('header').innerHTML='<div class=flex>'+B('☰',"document.querySelector('aside').classList.toggle('open')",'menu')+'<b>'+roles[role]+'</b><span class=sub> / &nbsp; '+pages[page]+'</span></div><div class=flex>'+B(notificationLabel(),'go(13)','link','bell')+B('Đăng xuất','logout()','','log-out')+'<div class=avatar>'+['CX','KH','CN','KT'][role]+'</div></div>'
 let actions='',body='',z=ver()
 if(!z&&archived.size&&[0,2,3,9,10].includes(page)){
  body=panel('Không có công việc đang hoạt động','<p>Các đơn đã hoàn thành được lưu trong lịch sử.</p>')
