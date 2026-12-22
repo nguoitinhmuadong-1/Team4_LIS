@@ -12,13 +12,23 @@ USERS=('owner','planner','worker','technical')
 def connect():
     return psycopg.connect(os.environ['DATABASE_URL'],connect_timeout=12)
 
+REVISION = 'SELECT synced_rev FROM production_scheduling_demo.sync_status WHERE id=1'
+READ = 'production_scheduling_demo.read_workshop()'
+
+def load_workshop(db, known=None):
+    # One statement / one snapshot. Unchanged polls do not materialize the state.
+    sql = f"SELECT synced_rev, CASE WHEN synced_rev IS DISTINCT FROM %s::bigint THEN {READ} END FROM production_scheduling_demo.sync_status WHERE id=1"
+    return db.execute(sql, (known,)).fetchone()
+
 @asynccontextmanager
 async def lifespan(app):
     with connect() as db:
-        db.execute("CREATE TABLE IF NOT EXISTS shop (id int PRIMARY KEY, rev bigint NOT NULL, body json NOT NULL)")
+        # Fail before taking traffic if the relational migration is incomplete.
+        rev, state = load_workshop(db)
+        if rev is None or set(state) != set(json.loads((ROOT/'seed.json').read_text())):
+            raise RuntimeError("WoodPlan database migration incomplete")
         db.execute("CREATE TABLE IF NOT EXISTS sessions (key text PRIMARY KEY, role smallint NOT NULL, expires timestamptz NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS changes (rev bigint PRIMARY KEY, who smallint, fields text[], changed_at timestamptz DEFAULT now())")
-        db.execute("INSERT INTO shop VALUES(1,0,%s::json) ON CONFLICT DO NOTHING", ((ROOT/'seed.json').read_text(),))
     yield
 
 app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
@@ -74,7 +84,7 @@ def login(request:Request,user:str=Form(...),pw:str=Form(...)):
     with connect() as db:
         db.execute('DELETE FROM sessions WHERE expires<=now()')
         db.execute("INSERT INTO sessions VALUES(%s,%s,now()+interval '12 hours')",(digest(token),role))
-        rev,state=db.execute('SELECT rev,body FROM shop WHERE id=1').fetchone()
+        rev,state=load_workshop(db)
     payload=json.dumps([rev,state],ensure_ascii=False).replace('<',chr(92)+'u003c')
     page=(ROOT/'ui.html').read_text().replace('const role=ROLE',f'const role={role}').replace('BOOTSTRAP_STATE',payload)
     r=HTMLResponse(page)
@@ -93,7 +103,7 @@ def logout(request:Request):
 def state(request:Request,rev:int):
     with connect() as db:
         identify(request,db)
-        return db.execute('SELECT rev,CASE WHEN rev<>%s THEN body END FROM shop WHERE id=1',(rev,)).fetchone()
+        return load_workshop(db,rev)
 
 ALLOWED=[set('J versions logs alerts cfg maintenance faults workData lockedDays archived'.split()),
          set('J P M R versions sentOrders'.split()),set('workData logs faults lockedDays'.split()),set('faults logs maintenance'.split())]
@@ -121,12 +131,14 @@ def check(old,new,role):
 def update(request:Request,p:dict):
     with connect() as db:
         role=identify(request,db)
-        rev,old=db.execute('SELECT rev,body FROM shop WHERE id=1 FOR UPDATE').fetchone()
+        rev=db.execute(REVISION+' FOR UPDATE').fetchone()[0]
         if p['rev']!=rev:raise HTTPException(409)
+        old=db.execute('SELECT '+READ).fetchone()[0]
         fields=check(old,p['state'],role)
         if fields:
             rev+=1
-            db.execute('UPDATE shop SET rev=%s,body=%s::json WHERE id=1',(rev,json.dumps(p['state'],allow_nan=False)))
+            db.execute(f'SELECT production_scheduling_demo.write_workshop(%s::json,%s,{READ})',
+                       (json.dumps(p['state'],allow_nan=False),rev))
             db.execute('INSERT INTO changes(rev,who,fields) VALUES(%s,%s,%s)',(rev,role,fields))
         return rev
 
@@ -135,7 +147,7 @@ lock=threading.Lock()
 def solve(request:Request,p:dict):
     with connect() as db:
         if identify(request,db)!=0:raise HTTPException(403)
-        if db.execute('SELECT rev FROM shop WHERE id=1').fetchone()[0]!=p['rev']:raise HTTPException(409)
+        if db.execute(REVISION).fetchone()[0]!=p['rev']:raise HTTPException(409)
     try:
         with lock:return choose(p['options'],p['ready'],p['fixed'])
     except (ValueError,TypeError,IndexError,KeyError) as e:raise HTTPException(422,str(e))
