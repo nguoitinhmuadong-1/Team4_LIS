@@ -7,7 +7,7 @@ Bản triển khai thử từ giao diện V62. Cần Python 3.12, HTTPS và Post
 1. Cài đặt bằng `pip install -r requirements.txt`.
 2. Đặt `DATABASE_URL` trong môi trường máy chủ. Đặt mật khẩu riêng từ 12 ký tự cho `WP_OWNER`, `WP_PLANNER`, `WP_WORKER`, `WP_TECHNICAL` tương ứng với tên đăng nhập owner, planner, worker, technical. Khi chuyển tài khoản cũ có thể dùng riêng `WP_LOGIN_HASHES` theo đúng thứ tự vai trò. Không đưa các giá trị bí mật vào Git.
 3. Chạy `uvicorn app:app --host 0.0.0.0 --port 8000` sau proxy HTTPS. Kiểm tra /health. Trên Render dùng cổng $PORT.
-4. Lần đầu hệ thống tạo bảng và nạp seed.json gồm 31 máy, 4 sản phẩm, 60 lựa chọn công đoạn/máy, chưa có đơn. Khởi động lại không ghi đè dữ liệu.
+4. Lần đầu hệ thống tạo bảng và nạp WoodPlan_Dataset.json gồm 31 máy, 4 sản phẩm, 60 lựa chọn công đoạn/máy, chưa có đơn. Khởi động lại không ghi đè dữ liệu.
 
 ## Phạm vi
 

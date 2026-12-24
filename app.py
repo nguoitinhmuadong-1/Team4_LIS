@@ -25,7 +25,7 @@ async def lifespan(app):
     with connect() as db:
         # Fail before taking traffic if the relational migration is incomplete.
         rev, state = load_workshop(db)
-        if rev is None or set(state) != set(json.loads((ROOT/'seed.json').read_text())):
+        if rev is None or set(state) != set(json.loads((ROOT/'WoodPlan_Dataset.json').read_text())):
             raise RuntimeError("WoodPlan database migration incomplete")
         db.execute("CREATE TABLE IF NOT EXISTS sessions (key text PRIMARY KEY, role smallint NOT NULL, expires timestamptz NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS changes (rev bigint PRIMARY KEY, who smallint, fields text[], changed_at timestamptz DEFAULT now())")
