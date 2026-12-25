@@ -385,7 +385,7 @@ function deficitPanel(history=false){
   const action=draft>=0?B('Xem bản nháp','v='+draft+';filterOrder=versions[v].scope;day=0;go(2)','primary'):B('Lập lại lịch','reviewDeficit('+idx+')','primary')
   return '<div class=note><b>Đơn '+esc(order)+' · Thiếu sản lượng cuối công đoạn</b>'+
    items.map(a=>'<p>'+deficitMessage(a)+(a.resolved?' · Đã lập lại lịch':!a.remaining?' · Đã đủ sản lượng':a.kept?' · Giữ lịch hiện tại':'')+'</p>').join('')+
-   (idx>=0&&items.some(a=>a.remaining&&!a.resolved)?'<div class=flex>'+action+(draft<0&&items.some(a=>!a.kept)?B('Giữ lịch hiện tại','reviewDeficit('+idx+',true)'):'')+'</div>':'')+'</div>'
+   (idx>=0&&items.some(a=>a.remaining&&!a.resolved)?'<div class=flex>'+action+'</div>':'')+'</div>'
  }).join('')
 }
 function reviewDeficit(i,keep=false){
