@@ -426,16 +426,16 @@ function workerInbox(){
   const keys=new Set(tasks.map(g=>g.x.id))
   const last=alerts.findLast(a=>a.order===id&&a.v===live()+1)
   const changes=(last?.changes||[]).filter(([k])=>keys.has(k.split('/')[0]))
-  const date=shortDate(dayKey(target.day,z))
+  const date=workDateLabel(target.day,z)
   const button=B('Xem việc',"openAssignment('"+id+"')",'primary')
-  return [{title:'Đơn '+esc(id)+' · Lịch đã duyệt V'+(live()+1),body:'<div class=row><span>Ngày '+(target.day+1)+' · '+date+'</span>'+button+'</div>'+(changes.length?'<details><summary>Thay đổi lịch</summary>'+changeTable(changes)+'</details>':'')}]
+  return [{title:'Đơn '+esc(id)+' · Lịch đã duyệt V'+(live()+1),body:'<div class=row><span>Ngày '+date+'</span>'+button+'</div>'+(changes.length?'<details><summary>Thay đổi lịch</summary>'+changeTable(changes)+'</details>':'')}]
  })
 }
 function inbox(){
  if(role===2)return workerInbox()
  if(role===0)return [...readyOrders(),...deficitList().filter(a=>a.remaining&&!a.kept&&!a.resolved)]
 
- if(role===3)return faults.map(f=>({title:f.m+' · '+(f.done?'Đã phục hồi':f.state||'Báo hỏng'),body:f.t+' · '+f.note+' · '+(f.key||''),active:!f.done})).reverse()
+ if(role===3)return faults.map(f=>({title:f.m+' · '+(f.done?'Đã phục hồi':f.state||'Báo hỏng'),body:incidentStamp(f.down,f.t)+' · '+f.note+' · '+(f.key||''),active:!f.done})).reverse()
  return alerts.filter(a=>typeof a==='string'?a.startsWith('Lịch'):role===1||a.changes.length).map(a=>typeof a==='string'?{title:a,body:''}:{title:'Lịch '+(a.order||'')+' · V'+a.v+' đã công bố'+(a.from?' · thay V'+a.from:''),body:a.changes.length?changeTable(a.changes):'Giữ nguyên máy và giờ thực hiện.'}).reverse()
 }
 let seenNotices=new Set()
@@ -481,13 +481,24 @@ function requestPlan(){
  const correction=J.map((j,i)=>parentOf(j)===selected&&canCorrect(j[0])?'<div class=note>'+j[0]+' · Bước 1 đã ghi hoàn tất cả '+j[2]+' sản phẩm. '+B('Thực tế mới xong 5 sản phẩm','confirmFirstFive('+i+')','link')+'</div>':'').join('')
  modal('Lập lịch đơn '+selected+'?',dueBox(check)+correction+machineNotice()+'<p>Giữ nguyên lịch đã duyệt của các đơn khác và các công đoạn đang làm hoặc đã hoàn tất. Lịch mới cần chủ xưởng phê duyệt.</p><br>'+B('Hủy','closeD()')+B('Điều chỉnh hạn giao','closeD();editDeadline()')+B(check.level==='ok'?'Tạo bản nháp':'Vẫn lập lịch','closeD();generate()','primary'))
 }
+// Incident dates are calendar dates in the UI, one-based workshop days in storage.
+function incidentDateField(label,day,last=999999){
+ return [label,dateKey(day-1),'date',cfg[0],dateKey(last-1)]
+}
+function incidentDay(iso){
+ return 1+fromCalendar(iso,'07:30')/1440
+}
+function incidentStamp(minutes,fallback='—'){
+ return Number.isFinite(minutes)?calendarTime(minutes):fallback
+}
 function fault(i){
  let x=ver().rows[i]
  if(role!==2||!x||status(x.m)||logs[keyOf(x)]==='Hoàn tất')return
  let k=keyOf(x),running=logs[k]==='Đang làm',d=Math.floor((x.a+450)/1440)+1
- form('Báo hỏng · '+x.m,[['Mô tả sự cố',''],['Giờ dừng',clock(x.a+450),'time'],['Ngày thứ',d,'number',1,ver().settings[1]]],([note,t,day=d])=>{
+ form('Báo hỏng · '+x.m,[['Mô tả sự cố',''],['Giờ dừng',clock(x.a+450),'time'],incidentDateField('Ngày dừng máy',d,ver().settings[1])],([note,t,iso])=>{
+ const day=incidentDay(iso)
  let down=(day-1)*1440+min(t)
- if(!note||down<startOffset(ver()))return 'Kiểm tra mô tả và thời gian dừng.'
+ if(!note||!Number.isFinite(down)||down<startOffset(ver()))return 'Kiểm tra mô tả và thời gian dừng.'
  let pieces=ver().rows.filter(y=>keyOf(y)===k)
  if(running&&(down<x.a||down>=pieces.at(-1).b))return 'Chọn thời điểm trong công đoạn đang chạy.'
  faults.push({m:x.m,key:k,note,t:'N'+day+' · '+t,down,day,running,done:false,eta:'—'})
@@ -497,18 +508,20 @@ function fault(i){
 function repair(i){
  if(role!==3||faults[i].done)return
  let f=faults[i]
- form('Cập nhật sửa chữa',[['Tình trạng',f.state||'Đang sửa',['Đang kiểm tra','Đang sửa','Chờ xác nhận']],['Giờ dự kiến phục hồi',f.etaTime||'16:00','time'],['Ngày thứ',f.etaDay||f.day||1,'number',1,999999]],([state,t,d=f.day||1])=>{
+ form('Cập nhật sửa chữa',[['Tình trạng',f.state||'Đang sửa',['Đang kiểm tra','Đang sửa','Chờ xác nhận']],['Giờ dự kiến phục hồi',f.etaTime||'16:00','time'],incidentDateField('Ngày dự kiến phục hồi',f.etaDay||f.day||1)],([state,t,iso])=>{
+ const d=incidentDay(iso)
  let until=(d-1)*1440+min(t)
- if(until<=(f.down??0))return 'Thời điểm phục hồi phải sau thời điểm máy dừng.'
+ if(!Number.isFinite(until)||until<=(f.down??0))return 'Thời điểm phục hồi phải sau thời điểm máy dừng.'
  Object.assign(f,{state,etaTime:t,etaDay:d,eta:'N'+d+' · '+t,until})
  })
 }
 function finish(i){
  if(role!==3||faults[i].done)return
  let f=faults[i]
- form('Xác nhận '+f.m+' sẵn sàng',[['Ngày hoạt động lại',f.etaDay||f.day||1,'number',1,999999],['Giờ hoạt động lại',f.etaTime||'16:00','time']],([d,t])=>{
+ form('Xác nhận '+f.m+' sẵn sàng',[incidentDateField('Ngày hoạt động lại',f.etaDay||f.day||1),['Giờ hoạt động lại',f.etaTime||'16:00','time']],([iso,t])=>{
+ const d=incidentDay(iso)
  let actual=(d-1)*1440+min(t)
- if(actual<=(f.down??0))return 'Giờ hoạt động lại phải sau lúc máy dừng.'
+ if(!Number.isFinite(actual)||actual<=(f.down??0))return 'Giờ hoạt động lại phải sau lúc máy dừng.'
  Object.assign(f,{done:true,actual})
  if(f.reported_at&&f.running&&logs[f.key]==='Tạm dừng'&&versions[live()]?.rows.some(x=>keyOf(x)===f.key&&x.m===f.m))logs[f.key]='Đang làm'
  })
@@ -1224,7 +1237,7 @@ function shopTasks(z=ver()){
  })
 }
 function workSelect(t){workTab=t;render()}
-const workTime=t=>time(t).replace(' · ',' ')
+const workTime=t=>calendarTime(t,ver().settings[0])
 let lockedDays={}
 const workDateLabel=(d,z=ver())=>dayKey(d,z).split('-').reverse().join('/')
 const dayKey=(d,z=ver())=>stamp(d*1440,z.settings[0]).slice(0,10)
@@ -1310,12 +1323,12 @@ function workerProgress(g){
  const actual=byDay?q.actual:q.all,target=byDay?q.target:g.total
  const pct=target?Math.min(100,actual*100/target):actual?100:0
  const early=byDay&&q.early
- const state=q.setupOnly&&q.prepared&&!g.tab?'Đã chuẩn bị':early?'Hoàn tất sớm từ Ngày '+(q.finished+1):g.state
+ const state=q.setupOnly&&q.prepared&&!g.tab?'Đã chuẩn bị':early?'Hoàn tất sớm từ ngày '+workDateLabel(q.finished):g.state
  let html=pill(state,g.tab===1)
  if(!early&&byDay&&!target){
   const goal=q.shiftGoal||('Thời gian theo lịch · '+workDuration(sum(g.slots.map(x=>x.b-x.a))))
   html+='<div><b>'+goal+'</b></div><small>'+(q.setupOnly?'Không cần nhập SL':'Đã làm '+actual+' SP')+'</small>'
-  if(q.nextShare)html+='<small>Ngày '+q.nextShare.day+' · Dự kiến '+q.nextShare.qty+' SP</small>'
+  if(q.nextShare)html+='<small>Ngày '+workDateLabel(q.nextShare.day-1)+' · Dự kiến '+q.nextShare.qty+' SP</small>'
  }else if(!early)html+='<div><b>'+actual+' / '+target+' SP</b></div><div class=meter><i style="width:'+pct+'%"></i></div>'+(byDay?dayDifference(q,!!lockedDay()):'')
  if(byDay)html+='<small>Tổng: '+q.cumulative+' / '+g.total+' SP</small>'
  if(q.shortage&&(workDay<0||workDay>=q.last))html+=pill('Còn thiếu '+q.shortage+' SP · cần Chủ xưởng xem xét',true)
@@ -1552,7 +1565,8 @@ function workAction(index,kind){
   const active=all.find(y=>y.x.m===x.m&&y.running)||g
   const item=active.current
   const faultStart=active.running?Math.max(item.a,active.slots[0]?.a??item.a):active.slots[0]?.a??item.a, d=productionDay(faultStart)+1
-  form('Báo hỏng máy '+esc(x.m),[['Mô tả sự cố',''],['Mức độ','Trung bình',['Nhẹ','Trung bình','Nghiêm trọng']],['Ngày thứ',d,'number',1,999999],['Giờ dừng',clock(faultStart+450),'time']],([note,severity,day,t])=>{
+  form('Báo hỏng máy '+esc(x.m),[['Mô tả sự cố',''],['Mức độ','Trung bình',['Nhẹ','Trung bình','Nghiêm trọng']],incidentDateField('Ngày dừng máy',d),['Giờ dừng',clock(faultStart+450),'time']],([note,severity,iso,t])=>{
+   const day=incidentDay(iso)
    if(!canWriteDay())return 'Ngày đã khóa.';if(!note||note.length>300)return 'Nhập mô tả sự cố từ 1 đến 300 ký tự.'
    if(status(x.m))return 'Máy đã có phiếu sự cố.'
    const down=(day-1)*1440+min(t),k=keyOf(item)
@@ -1612,9 +1626,9 @@ function workAction(index,kind){
   }
   if(amount>=total&&!dailyTasks(shopTasks(),workDay).some(y=>y.x.id===x.id&&y.tab===0))workTab=2
  }
- const intro='<p>'+title+' · Ngày '+(day+1)+'</p><div class="dayFacts"><div>Chỉ tiêu hôm nay <b>'+(q.target?q.target+' SP':q.shiftGoal)+'</b></div><div>Đã làm các ngày trước <b>'+q.before+' SP</b></div><div>Đã nhập hôm nay <b>'+q.actual+' SP</b></div>'+(q.after?'<div>Đã ghi ở ngày sau <b>'+q.after+' SP</b></div>':'')+'</div>'
+ const intro='<p>'+title+' · ngày '+workDateLabel(day)+'</p><div class="dayFacts"><div>Chỉ tiêu hôm nay <b>'+(q.target?q.target+' SP':q.shiftGoal)+'</b></div><div>Đã làm các ngày trước <b>'+q.before+' SP</b></div><div>Đã nhập hôm nay <b>'+q.actual+' SP</b></div>'+(q.after?'<div>Đã ghi ở ngày sau <b>'+q.after+' SP</b></div>':'')+'</div>'
  if(finish)return form('Xác nhận hoàn tất',[['Sản lượng bổ sung hôm nay',Math.max(0,total-q.all),'number',0,Math.max(0,total-q.all)]],saveProgress,intro)
- modal('Cập nhật SL · Ngày '+(day+1),'<form id="dailyQty">'+intro+
+ modal('Cập nhật SL · ngày '+workDateLabel(day),'<form id="dailyQty">'+intro+
  '<label>Số SP làm thêm lần này<input name="units" type="number" inputmode="numeric" autofocus required min="0" step="1" placeholder="Nhập số lượng"></label>'+
  '<p class="dayFacts" id="dailyPreview" aria-live="polite"></p>'+
  '<details><summary>Ghi chú (tùy chọn)</summary><input name="memo" type="text" aria-label="Ghi chú"></details><p id="dailyError" style="color:#a33"></p><button class=primary>Lưu</button></form>')
@@ -1630,7 +1644,7 @@ function workAction(index,kind){
   e.preventDefault()
   const error=saveProgress([+units.value,esc(memo.value.trim())])
   if(error){$('#dailyError').textContent=error;return}
-  closeD();render();toast('Đã ghi sản lượng Ngày '+(day+1))
+  closeD();render();toast('Đã ghi sản lượng ngày '+workDateLabel(day))
  }
 }
 function tasks(worker){
@@ -1649,7 +1663,7 @@ function tasks(worker){
 }
 function record(i){if(role!==2||!ver().rows[i])return;let x=ver().rows[i],k=keyOf(x);if(logs[k]!=='Đang làm'&&ver().rows.some(y=>y.m===x.m&&keyOf(y)!==k&&logs[keyOf(y)]==='Đang làm'))return toast('Máy đang thực hiện công đoạn khác.');if(status(x.m)||logs[k]==='Hoàn tất')return;if(!readyLot(x))return toast('Cần hoàn thành công đoạn trước.');logs[k]=logs[k]==='Đang làm'?'Hoàn tất':'Đang làm';render()}
 
-function incidents(){return panel('Phiếu sự cố',faults.length?table('Máy|Sự cố|Mức độ|Dừng|Dự kiến|Trạng thái|',faults.map((f,i)=>[f.m,f.note,f.severity||'—',f.t,f.eta,pill(f.done?'Sẵn sàng'+(f.actual!=null?' · '+time(f.actual):''):f.state||'Chờ xử lý',!f.done),f.done?'':B('Cập nhật','repair('+i+')','link')+B('Xác nhận sẵn sàng','finish('+i+')','primary')])):'<p>Chưa nhận báo hỏng từ công nhân.</p>')}
+function incidents(){return panel('Phiếu sự cố',faults.length?table('Máy|Sự cố|Mức độ|Dừng|Dự kiến|Trạng thái|',faults.map((f,i)=>[f.m,f.note,f.severity||'—',incidentStamp(f.down,f.t),incidentStamp(f.until,f.eta),pill(f.done?'Sẵn sàng'+(f.actual!=null?' · '+incidentStamp(f.actual):''):f.state||'Chờ xử lý',!f.done),f.done?'':B('Cập nhật','repair('+i+')','link')+B('Xác nhận sẵn sàng','finish('+i+')','primary')])):'<p>Chưa nhận báo hỏng từ công nhân.</p>')}
 
 
 function maintain(){if(role!==3)return;form('Lịch bảo trì',[['Máy','M1',M.map(m=>m[0])],['Ngày',dateKey(0),'date'],['Bắt đầu','14:00','time'],['Kết thúc','14:30','time']],a=>{if(a[2]>=a[3])return 'Giờ kết thúc phải sau giờ bắt đầu.';a[1]=1+fromCalendar(a[1],'07:30')/1440;maintenance.push(a)})}
